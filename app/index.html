@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citation Intent Web Portal - Antarctica Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset & Variables */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --bg-gradient: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 40%, #bae6fd 80%, #7dd3fc 100%);
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            
+            /* Cold Blue intent colors (No Greens!) */
+            --color-context: #475569;
+            --color-context-bg: #f1f5f9;
+            --color-method: #0284c7;
+            --color-method-bg: #e0f2fe;
+            --color-evidence: #1d4ed8;
+            --color-evidence-bg: #e0e7ff;
+            --color-evaluation: #0891b2;
+            --color-evaluation-bg: #ecfeff;
+            --color-positioning: #0f766e;
+            --color-positioning-bg: #f0fdfa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        /* --- Antarctica Background Elements --- */
+        .arctic-scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); }
+            50% { transform: translateY(50vh) translateX(20px); }
+            100% { transform: translateY(105vh) translateX(-10px); }
+        }
+
+        .iceberg-container {
+            position: absolute;
+            bottom: -5px;
+            width: 100%;
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            z-index: 2;
+            opacity: 0.85;
+        }
+
+        .iceberg {
+            width: 320px;
+            height: 200px;
+            animation: drift-iceberg 32s ease-in-out infinite alternate;
+        }
+
+        .iceberg-right {
+            width: 380px;
+            height: 230px;
+            animation: drift-iceberg-reverse 45s ease-in-out infinite alternate;
+        }
+
+        @keyframes drift-iceberg {
+            0% { transform: translateX(-15px) translateY(5px); }
+            100% { transform: translateX(35px) translateY(-5px); }
+        }
+
+        @keyframes drift-iceberg-reverse {
+            0% { transform: translateX(20px) translateY(-3px); }
+            100% { transform: translateX(-40px) translateY(5px); }
+        }
+
+        /* --- Main UI Elements --- */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #0369a1;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            fill: #0369a1;
+        }
+
+        /* Glassmorphism Card Style */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 25px;
+            box-shadow: 0 15px 35px -10px rgba(12, 74, 110, 0.15);
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(2, 132, 199, 0.25);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: var(--color-method);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 10px rgba(2, 132, 199, 0.15);
+        }
+
+        .input-tip {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: -12px;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(2, 132, 199, 0.45);
+        }
+
+        /* --- Dynamic Dashboard Layout --- */
+        .results-list {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .citation-container-card {
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 20px;
+            box-shadow: 0 20px 45px -15px rgba(12, 74, 110, 0.12);
+        }
+
+        .sentence-display {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.5;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(2, 132, 199, 0.15);
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Inner Dashboard Cards styling */
+        .db-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(2, 132, 199, 0.12);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(12, 74, 110, 0.03);
+            margin-bottom: 12px;
+        }
+
+        .db-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .db-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #0369a1;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid transparent;
+        }
+
+        /* Categorized Badges */
+        .badge-context { color: #475569; background: var(--color-context-bg); border-color: rgba(71, 85, 105, 0.2); }
+        .badge-method { color: #0369a1; background: var(--color-method-bg); border-color: rgba(2, 132, 199, 0.2); }
+        .badge-evidence { color: #1d4ed8; background: var(--color-evidence-bg); border-color: rgba(29, 78, 216, 0.2); }
+        .badge-evaluation { color: #0891b2; background: var(--color-evaluation-bg); border-color: rgba(8, 145, 178, 0.2); }
+        .badge-positioning { color: #0f766e; background: var(--color-positioning-bg); border-color: rgba(15, 118, 110, 0.2); }
+
+        /* Probability Bars */
+        .prob-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .prob-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .prob-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .prob-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .prob-fill {
+            height: 100%;
+            border-radius: 9999px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.1, 0.8, 0.2, 1);
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .fill-context { background: var(--color-context); }
+        .fill-method { background: var(--color-method); }
+        .fill-evidence { background: var(--color-evidence); }
+        .fill-evaluation { background: var(--color-evaluation); }
+        .fill-positioning { background: var(--color-positioning); }
+
+        /* Evidence spans and model attribution styling */
+        .evidence-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .evidence-box {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(2, 132, 199, 0.12);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .evidence-span {
+            font-size: 0.88rem;
+            font-style: italic;
+            color: var(--text-primary);
+        }
+
+        .evidence-arrow-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--color-method);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Uncertainty status markers */
+        .uncertainty-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .uncertainty-badge {
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .unc-low { background: #dbeafe; color: #1e40af; }
+        .unc-high { background: #fee2e2; color: #991b1b; }
+
+        .narrative-box {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            background: rgba(0,0,0,0.02);
+            padding: 10px 12px;
+            border-radius: 6px;
+            border-left: 3px solid rgba(2, 132, 199, 0.3);
+        }
+
+        /* Crosswalk visualizer styling */
+        .crosswalk-visualizer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .crosswalk-arrow {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* --- Metadata tables --- */
+        .metadata-table {
+            width: 100%;
+            font-size: 0.82rem;
+            border-collapse: collapse;
+            margin-top: 15px;
+            color: var(--text-secondary);
+        }
+
+        .metadata-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .metadata-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .metadata-label {
+            font-weight: 700;
+            color: var(--text-primary);
+            width: 35%;
+        }
+
+        .disclaimer {
+            font-size: 0.72rem;
+            color: #475569;
+            line-height: 1.4;
+            margin-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding-top: 12px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Antarctic Ice and Snow Background elements -->
+    <div class="arctic-scene">
+        <div class="snowflake" style="left: 10%; animation-duration: 8s; animation-delay: 0s; width: 5px; height: 5px;"></div>
+        <div class="snowflake" style="left: 25%; animation-duration: 12s; animation-delay: 2s; width: 7px; height: 7px;"></div>
+        <div class="snowflake" style="left: 40%; animation-duration: 10s; animation-delay: 1s; width: 4px; height: 4px;"></div>
+        <div class="snowflake" style="left: 55%; animation-duration: 14s; animation-delay: 4s; width: 8px; height: 8px;"></div>
+        <div class="snowflake" style="left: 70%; animation-duration: 9s; animation-delay: 3s; width: 6px; height: 6px;"></div>
+        <div class="snowflake" style="left: 85%; animation-duration: 11s; animation-delay: 5s; width: 5px; height: 5px;"></div>
+        <div class="snowflake" style="left: 15%; animation-duration: 13s; animation-delay: 6s; width: 6px; height: 6px;"></div>
+        <div class="snowflake" style="left: 95%; animation-duration: 15s; animation-delay: 1s; width: 7px; height: 7px;"></div>
+
+        <!-- Icebergs at the bottom -->
+        <div class="iceberg-container">
+            <svg class="iceberg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polygon points="10,100 30,35 45,70 60,20 85,100" fill="rgba(255, 255, 255, 0.7)" />
+                <polygon points="10,100 30,35 45,70 45,100" fill="rgba(186, 230, 253, 0.55)" />
+                <polygon points="45,70 60,20 85,100 65,100" fill="rgba(186, 230, 253, 0.35)" />
+            </svg>
+            <svg class="iceberg iceberg-right" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polygon points="5,100 25,45 45,20 65,55 80,15 95,100" fill="rgba(255, 255, 255, 0.75)" />
+                <polygon points="5,100 25,45 45,20 45,100" fill="rgba(186, 230, 253, 0.5)" />
+                <polygon points="65,55 80,15 95,100 80,100" fill="rgba(186, 230, 253, 0.4)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="wrapper">
+        <header>
+            <h1>
+                <svg class="header-icon" viewBox="0 0 24 24">
+                    <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+                    <path d="M22 9L12 3v12l10-6z" opacity=".15"/>
+                    <path d="M4.5 12.06L12 16.15l7.5-4.09v3.08l-7.5 4.09-7.5-4.09v-3.08z"/>
+                </svg>
+                Citation Intent Web Portal
+            </h1>
+            <p>Glacial Pipeline for Academic Citation Intent Classification</p>
+        </header>
+
+        <main>
+            <!-- Input Card -->
+            <div class="card">
+                <div class="input-group">
+                    <label for="citation-text">Citation Context Sentences:</label>
+                    <textarea id="citation-text" placeholder="Enter each citation sentence on a new line. For example:&#10;We adopt the architecture proposed by Beltagy et al. [15].&#10;This problem was historically introduced by Cohan et al. [12]."></textarea>
+                </div>
+                <div class="input-tip">
+                    Tip: You can paste multiple separate sentences. The system will split them by line and analyze each citation independently.
+                </div>
+                <button class="btn" id="analyze-btn">
+                    <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24">
+                        <path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/>
+                    </svg>
+                    Analyze Intents
+                </button>
+            </div>
+
+            <!-- Dynamic Predictions Dashboard List -->
+            <div class="results-list" id="predictions-list">
+                <!-- Dashboard lists will be injected here -->
+            </div>
+
+            <!-- Model Card Info -->
+            <div class="card">
+                <h3 style="font-size: 1.1rem; margin-bottom: 12px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px;">Model Parameters</h3>
+                <table class="metadata-table">
+                    <tr>
+                        <td class="metadata-label">Benchmark Encoder</td>
+                        <td>allenai/scibert_scivocab_uncased (Fine-Tuned)</td>
+                    </tr>
+                    <tr>
+                        <td class="metadata-label">Fallback Classifier</td>
+                        <td>TF-IDF + Logistic Regression</td>
+                    </tr>
+                    <tr>
+                        <td class="metadata-label">Taxonomy Modes</td>
+                        <td>3-class coarse (SciCite) / 15-class fine-grained (Structured)</td>
+                    </tr>
+                </table>
+                <div class="disclaimer">
+                    <strong>Disclaimer:</strong> Predictions generated by this system are experimental statistical inferences. They are meant for research purposes and should not be treated as authoritative scientific interpretations.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Categorize labels to resolve theme classes (No Greens)
+        const CATEGORIES = {
+            // Coarse Categories
+            method: "method",
+            background: "context",
+            result: "evidence",
+            // Fine-grained Categories
+            BACKGROUND: "context",
+            HISTORICAL_ORIGIN: "context",
+            THEORETICAL_FOUNDATION: "context",
+            METHOD_ADOPTION: "method",
+            METHOD_DESCRIPTION: "method",
+            METHOD_EXTENSION: "method",
+            DATASET_RESOURCE: "method",
+            SUPPORTING_EVIDENCE: "evidence",
+            CONTRADICTORY_EVIDENCE: "evidence",
+            RESULT_COMPARISON: "evidence",
+            AGREEMENT: "evaluation",
+            CRITICISM_LIMITATION: "evaluation",
+            MOTIVATION: "positioning",
+            RESEARCH_GAP: "positioning",
+            FUTURE_DIRECTION: "positioning"
+        };
+
+        const FAMILY_KEYS = {
+            "Methodological": "method",
+            "Contextual": "context",
+            "Evidential": "evidence",
+            "Evaluative": "evaluation",
+            "Research Positioning": "positioning"
+        };
+
+        function getCategoryStyle(label) {
+            return CATEGORIES[label] || "method";
+        }
+
+        function getFamilyStyle(family) {
+            return FAMILY_KEYS[family] || "method";
+        }
+
+        document.getElementById("analyze-btn").addEventListener("click", async () => {
+            const rawText = document.getElementById("citation-text").value;
+            const sentences = rawText.split("\n")
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+
+            if (sentences.length === 0) {
+                alert("Please enter at least one citation context.");
+                return;
+            }
+
+            const btn = document.getElementById("analyze-btn");
+            btn.innerText = "Analyzing...";
+            btn.disabled = true;
+
+            const listContainer = document.getElementById("predictions-list");
+            listContainer.innerHTML = ""; // Clear old predictions
+
+            // Execute predictions concurrently
+            const predictionPromises = sentences.map(async (sentence, index) => {
+                try {
+                    const response = await fetch("/predict", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ text: sentence })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    return { success: true, sentence, data };
+                } catch (err) {
+                    return { success: false, sentence, error: err.message };
+                }
+            });
+
+            const results = await Promise.all(predictionPromises);
+
+            results.forEach((res, index) => {
+                if (!res.success) {
+                    const errCard = document.createElement("div");
+                    errCard.className = "card";
+                    errCard.innerHTML = `
+                        <div class="sentence-display">${res.sentence}</div>
+                        <div style="color: #ef4444; font-size: 0.9rem; font-weight: 600;">
+                            Error running prediction: ${res.error}
+                        </div>
+                    `;
+                    listContainer.appendChild(errCard);
+                    return;
+                }
+
+                const data = res.data;
+                const predLabel = data.label || "BACKGROUND";
+                const confidence = data.confidence !== undefined ? data.confidence : 0.0;
+                const probs = data.probabilities || {};
+                const entropy = data.entropy !== undefined ? data.entropy : 0.0;
+                const spans = data.spans || [];
+                const coarseMapping = data.coarse_mapping || predLabel;
+                const familyProbs = data.family_probabilities || {};
+                const interpretation = data.interpretation || "No interpretation details available.";
+                const modelUsed = data.model_used || "Unknown Model";
+
+                // Sort classes to get top predictions
+                const sortedClasses = Object.entries(probs)
+                    .sort((a, b) => b[1] - a[1]);
+
+                const categoryStyle = getCategoryStyle(predLabel);
+                const borderHexColor = getComputedStyle(document.documentElement).getPropertyValue(`--color-${categoryStyle}`).trim();
+
+                // Create primary wrapper container
+                const container = document.createElement("div");
+                container.className = "citation-container-card";
+                container.style.marginBottom = "25px";
+                container.style.borderLeft = `5px solid ${borderHexColor}`;
+
+                // Inject sentence
+                const titleHtml = `
+                    <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 600; margin-bottom: 8px;">
+                        Citation Analysis #${index + 1} &bull; Model: ${modelUsed}
+                    </div>
+                    <div class="sentence-display">"${res.sentence}"</div>
+                `;
+
+                // Build grid structure
+                const grid = document.createElement("div");
+                grid.className = "dashboard-grid";
+
+                // LEFT COLUMN: Overview, Rhetorical Profile, Uncertainty
+                const leftCol = document.createElement("div");
+                
+                // 1. Overview Card
+                const overviewCard = document.createElement("div");
+                overviewCard.className = "db-card";
+                overviewCard.innerHTML = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                        </svg>
+                        Citation Intent - Overview
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="badge badge-${categoryStyle}">${predLabel.replace("_", " ")}</span>
+                        <div style="text-align:right;">
+                            <span style="font-size: 1.15rem; font-weight: 700; color: #0f172a; display:block;">
+                                ${(confidence * 100).toFixed(1)}%
+                            </span>
+                            <span style="font-size: 0.72rem; color: #64748b; font-weight: 500;">model probability</span>
+                        </div>
+                    </div>
+                `;
+                leftCol.appendChild(overviewCard);
+
+                // 2. Rhetorical Intent Profile
+                const profileCard = document.createElement("div");
+                profileCard.className = "db-card";
+                
+                let profileBarsHtml = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14H7v-7h3v7zm4 0h-3V7h3v10zm4 0h-3v-4h3v4z"/>
+                        </svg>
+                        Rhetorical Intent Profile
+                    </div>
+                    <div class="prob-group">
+                `;
+                
+                // Sort family probabilities and render
+                Object.entries(familyProbs)
+                    .sort((a,b) => b[1] - a[1])
+                    .forEach(([famName, val]) => {
+                        const styleClass = getFamilyStyle(famName);
+                        profileBarsHtml += `
+                            <div class="prob-item">
+                                <div class="prob-info">
+                                    <span>${famName}</span>
+                                    <span>${(val * 100).toFixed(1)}%</span>
+                                </div>
+                                <div class="prob-bar">
+                                    <div class="prob-fill fill-${styleClass}" style="width: ${(val * 100).toFixed(1)}%;"></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                profileBarsHtml += `</div>`;
+                profileCard.innerHTML = profileBarsHtml;
+                leftCol.appendChild(profileCard);
+
+                // 3. Uncertainty Analysis
+                const uncertaintyCard = document.createElement("div");
+                uncertaintyCard.className = "db-card";
+                const isHighUnc = entropy >= 1.0;
+                const uncLabel = isHighUnc ? "High Ambiguity" : "Low Ambiguity";
+                const uncBadgeClass = isHighUnc ? "unc-high" : "unc-low";
+                
+                // Generate Probability Drop-off Chart (SVG)
+                let dropoffSvg = `
+                    <svg viewBox="0 0 250 90" style="width: 100%; height: 90px; overflow: visible; margin-top: 15px; margin-bottom: 5px;">
+                        <!-- Horizontal grid lines -->
+                        <line x1="15" y1="15" x2="245" y2="15" stroke="rgba(0,0,0,0.03)" stroke-dasharray="2,2" />
+                        <line x1="15" y1="40" x2="245" y2="40" stroke="rgba(0,0,0,0.03)" stroke-dasharray="2,2" />
+                        <line x1="15" y1="65" x2="245" y2="65" stroke="rgba(0,0,0,0.03)" stroke-dasharray="2,2" />
+                        <!-- Baseline Axis -->
+                        <line x1="15" y1="65" x2="245" y2="65" stroke="#cbd5e1" stroke-width="1.5" />
+                `;
+
+                sortedClasses.slice(0, 5).forEach(([name, val], i) => {
+                    const barHeight = val * 50; // max height 50px
+                    const xPos = 25 + i * 44;
+                    const yPos = 65 - barHeight;
+                    const famStyle = getCategoryStyle(name);
+                    const colorHex = getComputedStyle(document.documentElement).getPropertyValue(`--color-${famStyle}`).trim();
+                    
+                    // Simple short labels for common classes
+                    const shortName = name
+                        .replace("CRITICISM_LIMITATION", "CRITIC")
+                        .replace("THEORETICAL_FOUNDATION", "THEORY")
+                        .replace("CONTRADICTORY_EVIDENCE", "CONTRA")
+                        .replace("SUPPORTING_EVIDENCE", "SUPPORT")
+                        .replace("RESULT_COMPARISON", "COMPARE")
+                        .replace("METHOD_EXTENSION", "EXTEND")
+                        .replace("METHOD_ADOPTION", "ADOPT")
+                        .replace("METHOD_DESCRIPTION", "DESC")
+                        .replace("DATASET_RESOURCE", "DATASET")
+                        .replace("HISTORICAL_ORIGIN", "HIST")
+                        .replace("FUTURE_DIRECTION", "FUTURE")
+                        .replace("RESEARCH_GAP", "GAP")
+                        .substring(0, 7);
+                    
+                    dropoffSvg += `
+                        <!-- Bar -->
+                        <rect x="${xPos}" y="${yPos}" width="20" height="${barHeight}" fill="${colorHex}" rx="2" />
+                        <!-- Value text -->
+                        <text x="${xPos + 10}" y="${yPos - 4}" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">${(val*100).toFixed(0)}%</text>
+                        <!-- Axis Label -->
+                        <text x="${xPos + 10}" y="77" font-size="7" font-weight="700" fill="#64748b" text-anchor="middle">${shortName}</text>
+                    `;
+                });
+                dropoffSvg += `</svg>`;
+
+                uncertaintyCard.innerHTML = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                        Uncertainty Analysis
+                    </div>
+                    <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px;">
+                        Probability Distribution (Top 5 Classes):
+                    </div>
+                    ${dropoffSvg}
+                    <div class="uncertainty-box" style="margin-top: 15px; border-top: 1px solid rgba(0,0,0,0.04); padding-top: 10px;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">
+                            Prediction Entropy: <strong style="color:#0f172a;">${entropy.toFixed(3)}</strong>
+                        </span>
+                        <span class="uncertainty-badge ${uncBadgeClass}">${uncLabel}</span>
+                    </div>
+                `;
+                // Calculate dynamic projection coordinates in grid units [-3, 3]
+                const methodVal = familyProbs["Methodological"] || 0.0;
+                const contextVal = familyProbs["Contextual"] || 0.0;
+                const evidenceVal = familyProbs["Evidential"] || 0.0;
+                const evaluationVal = familyProbs["Evaluative"] || 0.0;
+                const positioningVal = familyProbs["Research Positioning"] || 0.0;
+                
+                // Project coordinates based on probability weights (from -1.8 to 1.8 grid space)
+                const gridX = -1.8 * methodVal + 1.8 * contextVal + 1.8 * evidenceVal - 1.8 * evaluationVal;
+                const gridY = 1.8 * methodVal - 1.8 * contextVal + 1.8 * evidenceVal - 1.8 * evaluationVal;
+
+                // Scale grid space to SVG coordinates (200x200 box, center 100,100, scale 30px per unit)
+                const svgX = 100 + gridX * 30;
+                const svgY = 100 - gridY * 30;
+
+                // 2.5 Rhetorical Space Projection (UMAP Contours)
+                const spaceCard = document.createElement("div");
+                spaceCard.className = "db-card";
+                
+                // Draw vertical and horizontal grid lines with coordinates matching user's drawing
+                let gridLines = '';
+                // Draw vertical grid lines (-3 to 3)
+                for (let i = -3; i <= 3; i++) {
+                    const x = 100 + i * 30;
+                    const isAxis = i === 0;
+                    gridLines += `<line x1="${x}" y1="10" x2="${x}" y2="190" stroke="${isAxis ? '#334155' : '#cbd5e1'}" stroke-width="${isAxis ? 1.5 : 0.6}" stroke-dasharray="${isAxis ? '0' : '1,3'}" />`;
+                    // Ticks and labels on X axis
+                    if (i !== 0) {
+                        gridLines += `
+                            <line x1="${x}" y1="97" x2="${x}" y2="103" stroke="#334155" stroke-width="1.2" />
+                            <text x="${x}" y="112" font-size="7" font-weight="700" fill="#475569" text-anchor="middle">${i}</text>
+                        `;
+                    }
+                }
+                // Draw horizontal grid lines (-3 to 3)
+                for (let i = -3; i <= 3; i++) {
+                    const y = 100 - i * 30;
+                    const isAxis = i === 0;
+                    gridLines += `<line x1="10" y1="${y}" x2="190" y2="${y}" stroke="${isAxis ? '#334155' : '#cbd5e1'}" stroke-width="${isAxis ? 1.5 : 0.6}" stroke-dasharray="${isAxis ? '0' : '1,3'}" />`;
+                    // Ticks and labels on Y axis
+                    if (i !== 0) {
+                        gridLines += `
+                            <line x1="97" y1="${y}" x2="103" y2="${y}" stroke="#334155" stroke-width="1.2" />
+                            <text x="89" y="${y + 2.5}" font-size="7" font-weight="700" fill="#475569" text-anchor="end">${i}</text>
+                        `;
+                    }
+                }
+                // Center origin label
+                gridLines += `<text x="92" y="110" font-size="7" font-weight="700" fill="#475569">0</text>`;
+
+                // Radial gradient definition for the peak density heatmap
+                const activeStyle = getCategoryStyle(predLabel);
+                const activeColor = getComputedStyle(document.documentElement).getPropertyValue(`--color-${activeStyle}`).trim();
+                
+                let contourCircles = `
+                    <defs>
+                        <radialGradient id="contourGrad-${index}" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="${activeColor}" stop-opacity="0.35" />
+                            <stop offset="40%" stop-color="${activeColor}" stop-opacity="0.22" />
+                            <stop offset="70%" stop-color="${activeColor}" stop-opacity="0.07" />
+                            <stop offset="100%" stop-color="${activeColor}" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <!-- Heatmap background -->
+                    <circle cx="${svgX}" cy="${svgY}" r="75" fill="url(#contourGrad-${index})" />
+                `;
+
+                // 5 Contour Rings exactly matching user's reference drawing (labeled 1-5)
+                const radii = [16, 31, 46, 61, 76];
+                radii.forEach((r, i) => {
+                    const level = i + 1;
+                    // Label coordinates along a 35-degree line from the peak center
+                    const angleRad = 35 * Math.PI / 180;
+                    const lx = svgX + r * Math.cos(angleRad);
+                    const ly = svgY - r * Math.sin(angleRad);
+                    
+                    contourCircles += `
+                        <!-- Contour circle line -->
+                        <circle cx="${svgX}" cy="${svgY}" r="${r}" stroke="#475569" stroke-width="0.8" fill="none" opacity="0.5" />
+                        <!-- Level Label -->
+                        <text x="${lx + 2}" y="${ly + 2}" font-size="7" font-weight="700" fill="#334155" text-anchor="start">${level}</text>
+                    `;
+                });
+
+                // Blinking coordinate point marker
+                contourCircles += `
+                    <circle cx="${svgX}" cy="${svgY}" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+                    <circle cx="${svgX}" cy="${svgY}" r="8" fill="none" stroke="#0f172a" stroke-width="1" opacity="0.6">
+                        <animate attributeName="r" values="4;12" dur="2s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.6;0" dur="2s" repeatCount="indefinite" />
+                    </circle>
+                `;
+
+                const spaceSvg = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                        </svg>
+                        Rhetorical Presence Projection
+                    </div>
+                    <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">
+                        Contour density plot centered at peak feature coordinates:
+                    </div>
+                    <div style="display:flex; justify-content:center; align-items:center; padding:5px 0;">
+                        <svg viewBox="0 0 200 200" style="width: 170px; height: 170px; background: rgba(248,250,252,0.95); border-radius: 10px; border: 1.5px solid #cbd5e1; overflow: visible;">
+                            ${gridLines}
+                            ${contourCircles}
+                        </svg>
+                    </div>
+                `;
+                spaceCard.innerHTML = spaceSvg;
+                leftCol.appendChild(spaceCard);
+                
+                leftCol.appendChild(uncertaintyCard);
+
+                // RIGHT COLUMN: Model Attribution, Alternative Interpretations, Coarse vs Fine Mapping
+                const rightCol = document.createElement("div");
+
+                // 4. Evidence / Model Attribution
+                const attributionCard = document.createElement("div");
+                attributionCard.className = "db-card";
+                
+                let spansHtml = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                        Model Attribution Spans
+                    </div>
+                    <div class="evidence-list">
+                `;
+                
+                if (spans.length === 0) {
+                    spansHtml += `<div style="font-size:0.82rem; color:var(--text-secondary); font-style:italic;">No distinct clausal indicators detected. The prediction is based on global sentence features.</div>`;
+                } else {
+                    spans.forEach(spanItem => {
+                        spansHtml += `
+                            <div class="evidence-box">
+                                <span class="evidence-span">"${spanItem.span}"</span>
+                                <span class="evidence-arrow-label">&rarr; ${spanItem.label}</span>
+                            </div>
+                        `;
+                    });
+                }
+                spansHtml += `</div>`;
+                attributionCard.innerHTML = spansHtml;
+                rightCol.appendChild(attributionCard);
+
+                // 5. Alternative Interpretations
+                const alternativeCard = document.createElement("div");
+                alternativeCard.className = "db-card";
+                
+                let alternativesListHtml = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                        </svg>
+                        Alternative Interpretations
+                    </div>
+                    <div style="font-size: 0.82rem; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+                `;
+                
+                sortedClasses.slice(0, 4).forEach(([name, val], rank) => {
+                    let rankLabel = "PRIMARY";
+                    if (rank === 1) rankLabel = "SECONDARY";
+                    if (rank === 2) rankLabel = "POSSIBLE";
+                    if (rank === 3) rankLabel = "LOW EVIDENCE";
+                    
+                    alternativesListHtml += `
+                        <div style="border-bottom:1px solid rgba(0,0,0,0.03); padding-bottom:4px;">
+                            <span style="font-size:0.68rem; font-weight:700; color:var(--text-secondary); display:block;">${rankLabel}</span>
+                            <span style="font-weight:600; color:#0f172a;">${name.replace("_", " ")}</span>
+                        </div>
+                        <div style="text-align:right; border-bottom:1px solid rgba(0,0,0,0.03); padding-bottom:4px; font-weight:700; align-self:end;">
+                            ${(val * 100).toFixed(1)}%
+                        </div>
+                    `;
+                });
+                
+                alternativesListHtml += `
+                    </div>
+                    <div class="narrative-box">
+                        <strong>Interpretation:</strong> ${interpretation}
+                    </div>
+                `;
+                alternativeCard.innerHTML = alternativesListHtml;
+                rightCol.appendChild(alternativeCard);
+
+                // 6. Coarse vs Fine Mapping
+                const crosswalkCard = document.createElement("div");
+                crosswalkCard.className = "db-card";
+                
+                let mappingExplanation = "";
+                if (modelUsed.includes("Fine-Grained")) {
+                    mappingExplanation = `
+                        The fine-grained classifier identifies the specific rhetorical role as <strong>${predLabel.replace("_", " ")}</strong>.
+                        Under standard coarse mappings (like SciCite), this details-rich feature is simplified to <strong>${coarseMapping.toUpperCase()}</strong>.
+                    `;
+                } else {
+                    mappingExplanation = `
+                        The model is currently running in Coarse Mode. Fine-grained subcategories are inactive until the fine-grained model is trained.
+                    `;
+                }
+
+                crosswalkCard.innerHTML = `
+                    <div class="db-title">
+                        <svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24">
+                            <path d="M8 4l8 8-8 8V4z"/>
+                        </svg>
+                        Resolution (Coarse vs Fine)
+                    </div>
+                    <div class="crosswalk-visualizer">
+                        <span class="badge badge-${categoryStyle}">${predLabel}</span>
+                        <span class="crosswalk-arrow">&rarr;</span>
+                        <span class="badge badge-${getCategoryStyle(coarseMapping)}">${coarseMapping}</span>
+                    </div>
+                    <div class="narrative-box" style="border-left-color: var(--color-evidence);">
+                        ${mappingExplanation}
+                    </div>
+                `;
+                rightCol.appendChild(crosswalkCard);
+
+                // Assemble dashboard columns into grid
+                grid.appendChild(leftCol);
+                grid.appendChild(rightCol);
+
+                // Assemble top title header and grid into the main container card
+                const innerContainer = document.createElement("div");
+                innerContainer.innerHTML = titleHtml;
+                innerContainer.appendChild(grid);
+                container.appendChild(innerContainer);
+
+                listContainer.appendChild(container);
+            });
+
+            btn.innerText = "Analyze Intents";
+            btn.disabled = false;
+        });
+    </script>
+</body>
+</html>

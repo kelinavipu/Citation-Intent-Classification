@@ -1,0 +1,51 @@
+seed: 42
+
+dataset:
+  name: "fine_grained"
+  text_column: "string"
+  label_column: "fine_label"
+  label_map:
+    BACKGROUND: 0
+    HISTORICAL_ORIGIN: 1
+    THEORETICAL_FOUNDATION: 2
+    METHOD_ADOPTION: 3
+    METHOD_DESCRIPTION: 4
+    METHOD_EXTENSION: 5
+    DATASET_RESOURCE: 6
+    SUPPORTING_EVIDENCE: 7
+    CONTRADICTORY_EVIDENCE: 8
+    RESULT_COMPARISON: 9
+    AGREEMENT: 10
+    CRITICISM_LIMITATION: 11
+    MOTIVATION: 12
+    RESEARCH_GAP: 13
+    FUTURE_DIRECTION: 14
+
+model:
+  name: "allenai/scibert_scivocab_uncased"
+  num_labels: 15
+  max_length: 256
+
+preprocessing:
+  lowercase: false
+  replace_citation_markers: false
+  citation_token: "<CITATION>"
+  use_section_metadata: false
+
+training:
+  learning_rate: 2.0e-5
+  epochs: 3
+  train_batch_size: 8
+  eval_batch_size: 16
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 1
+  fp16: false
+  metric_for_best_model: "macro_f1"
+  greater_is_better: true
+
+output:
+  model_dir: "models/scibert_fine"
+  metrics_dir: "outputs/metrics/fine"
+  predictions_dir: "outputs/predictions/fine"
+  logs_dir: "outputs/logs/fine"
