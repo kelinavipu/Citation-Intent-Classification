@@ -1,17 +1,34 @@
-# Citation Intent Classification
+# Fine-Grained Citation Intent Classification
 
 A research-grade NLP pipeline and interactive diagnostic dashboard for fine-grained citation intent classification in scientific publications.
 
-This project implements a transformer-based framework using fine-tuned **SciBERT** (`allenai/scibert_scivocab_uncased`) to classify academic citation contexts. The pipeline maps citations into a 15-class hierarchical taxonomy, performs clausal-level syntactic span attribution, and calculates prediction entropy to diagnose model uncertainty.
+## Project Metadata
+* **Students:** Kelina Vipu Valan, Amir Khan, Enosh Koyande
+* **Guide:** Dr. Vidya Keshwani
 
-## Key Research & Technical Features
+---
 
-* **Domain-Specific Representation:** Fine-tuned `allenai/scibert_scivocab_uncased` model to capture semantic relationships in scientific text.
-* **Hierarchical Rhetorical Taxonomy:** Expands the conventional 3-class SciCite benchmark into a 15-class taxonomy grouped under five core families: Methodological, Contextual, Evidential, Evaluative, and Research Positioning.
-* **Granular Model Attribution:** Clausal span segmentation isolates and attributes citation intent to specific syntactic segments using active lexical patterns.
-* **Uncertainty Diagnostics:** Quantifies classification ambiguity by calculating prediction entropy to identify multi-intent citations.
-* **Rhetorical Space Projection:** Projects the citation context's feature density onto a 2D grid with circular density contours to map its distance from core rhetorical clusters.
-* **Zero-Dependency Web Portal:** Standalone, lightweight HTTP server and interactive dashboard built using native Python and inline SVG vectors.
+## Problem Statement
+Academic literature is growing exponentially (exceeding 3 million publications annually), making manual tracking of scientific developments impossible. Current citation indexing platforms rely purely on quantitative citation counts, treating all citations as equal. This creates three critical research limitations:
+1. **Rhetorical Masking:** Conventional coarse intent benchmarks (like SciCite) merge diverse functions under a single `method` label, failing to distinguish between simple method adoption and active method extension.
+2. **Syntactic Noise Contamination:** Models parse citation sentences as flat contexts, introducing semantic noise from unrelated adjacent clauses.
+3. **Uncertainty Blindness:** Standard sequence classifiers force single-label predictions on boundary text without measuring prediction entropy, making them unable to identify citations with mixed rhetorical intents.
+
+This project addresses these issues by implementing a fine-grained 15-class hierarchical taxonomy powered by fine-tuned SciBERT to perform clausal span attribution, compute prediction entropy, and project citations onto a 2D rhetorical coordinate plane with concentric circular density contours.
+
+---
+
+## Technologies Used
+
+* **Programming Language:** Python 3.14
+* **Deep Learning Framework:** PyTorch
+* **GPU Acceleration:** Apple Metal Performance Shaders (MPS)
+* **Transformer Model:** AllenAI SciBERT (`allenai/scibert_scivocab_uncased`)
+* **Model Libraries:** Hugging Face `transformers`
+* **Machine Learning Baselines:** Scikit-Learn (TF-IDF Vectorizer, Logistic Regression, Linear SVM)
+* **Backend API Server:** Python standard `http.server` library (Port 8080)
+* **Frontend Interface:** HTML5, CSS3, Vanilla JavaScript (Inline SVG rendering)
+* **Model Serialization:** Joblib
 
 ---
 
@@ -41,25 +58,22 @@ This project implements a transformer-based framework using fine-tuned **SciBERT
 
 ---
 
-## Setup & Installation
+## Execution Instructions
 
-1. **Create and Activate a Virtual Environment:**
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
+Navigate to the project root directory `/Users/kelinavipu/Desktop/Citation Intent Classifier` and follow these steps:
 
-2. **Install Dependencies:**
-   ```bash
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+### 1. Setup & Installation
+```bash
+# Create and activate virtual environment
+python3 -m venv venv
+source venv/bin/activate
 
----
+# Install dependencies
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-## Running the Pipeline
-
-### 1. Ingestion & Fine-Grained Dataset Generation
+### 2. Ingestion & Fine-Grained Dataset Generation
 ```bash
 # Ingest and validate raw SciCite splits
 python3 -m src.data.load_scicite
@@ -71,19 +85,16 @@ python3 -m src.data.split
 python3 -m src.data.generate_fine_grained_data
 ```
 
-### 2. Train & Evaluate Baseline Models
+### 3. Train Baseline Models
 ```bash
 # Train TF-IDF + Logistic Regression/SVM baselines
 python3 -m src.baseline.train
-
-# Analyze baseline errors
-python3 -m src.analysis.errors
 
 # Compile ablation results
 python3 -m src.experiments.ablation
 ```
 
-### 3. Fine-Tune SciBERT
+### 4. Fine-Tune SciBERT
 You can fine-tune either the coarse 3-class SciBERT or the 15-class fine-grained SciBERT:
 ```bash
 # Train coarse SciBERT model (smoke test check)
@@ -99,7 +110,7 @@ python3 -m src.transformer.train --config configs/scibert_fine.yaml --smoke-test
 python3 -m src.transformer.train --config configs/scibert_fine.yaml
 ```
 
-### 4. Launch the Web Portal
+### 5. Launch the Web Portal
 ```bash
 # Start the HTTP server on port 8080
 python3 -m app.server

@@ -23,6 +23,43 @@ class CitationClassifierHandler(BaseHTTPRequestHandler):
                     self.wfile.write(f.read().encode("utf-8"))
             else:
                 self.send_error(404, "index.html File Not Found")
+        elif self.path == "/metrics":
+            # Read metrics dynamically from filesystem
+            metrics = {
+                "accuracy": None,
+                "macro_f1": None,
+                "model_used": "Baseline TF-IDF + Logistic Regression"
+            }
+            fine_meta = "models/scibert_fine/model_metadata.json"
+            coarse_meta = "models/scibert/model_metadata.json"
+            
+            if os.path.exists(fine_meta):
+                metrics["model_used"] = "Fine-Grained SciBERT"
+                metrics_path = "outputs/metrics/fine/scibert_metrics.json"
+                if os.path.exists(metrics_path):
+                    try:
+                        with open(metrics_path, "r") as f:
+                            m_data = json.load(f)
+                            metrics["accuracy"] = m_data.get("accuracy")
+                            metrics["macro_f1"] = m_data.get("macro_f1")
+                    except Exception:
+                        pass
+            elif os.path.exists(coarse_meta):
+                metrics["model_used"] = "Coarse SciBERT"
+                metrics_path = "outputs/metrics/scibert_metrics.json"
+                if os.path.exists(metrics_path):
+                    try:
+                        with open(metrics_path, "r") as f:
+                            m_data = json.load(f)
+                            metrics["accuracy"] = m_data.get("accuracy")
+                            metrics["macro_f1"] = m_data.get("macro_f1")
+                    except Exception:
+                        pass
+            
+            self.send_response(200)
+            self.send_header("Content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(metrics).encode("utf-8"))
         else:
             self.send_error(404, "File Not Found")
 
