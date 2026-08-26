@@ -2,9 +2,9 @@
 
 A research-grade NLP pipeline and interactive diagnostic dashboard for fine-grained citation intent classification in scientific publications.
 
-## Project Metadata
-* **Students:** Kelina Vipu Valan, Amir Khan, Enosh Koyande
+## Project made by : 
 * **Guide:** Dr. Vidya Keshwani
+* **Students:** Kelina Vipu Valan, Amir Khan, Enosh Koyande
 
 ---
 
